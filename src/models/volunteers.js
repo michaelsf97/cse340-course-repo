@@ -1,6 +1,6 @@
 import db from "../db.js";
 
-// 1. Add a user as a volunter for a project
+// 1. Add a user as a volunteer for a project
 async function addVolunteer(userId, projectId) {
     const query = `
     INSERT INTO project_volunteers (users_id, project_id)
@@ -39,9 +39,9 @@ async function getAllVolunteersProjectsByUserId(userId) {
     const query = `
     SELECT 
     p.project_id,
-    p.project_name,
+    p.name,
     p.description,
-    p.start_date,
+    p.date,
     p.image_filename,
     p.link,
     pv.volunteered_at
@@ -50,3 +50,9 @@ async function getAllVolunteersProjectsByUserId(userId) {
     WHERE pv.users_id = $1
     ORDER BY pv.volunteered_at DESC, p.name ASC;
 `;
+const result = await db.query(query, [userId]);
+return result.rows;
+}
+
+
+export { addVolunteer, removeVolunteer, isUserVolunteering, getAllVolunteersProjectsByUserId };
