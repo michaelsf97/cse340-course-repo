@@ -124,3 +124,12 @@ password_hash VARCHAR(255) NOT NULL,
 role_id INT REFERENCES roles(role_id),
 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- CREATE project_volunteers table to linked together those tables.
+
+CREATE TABLE project_volunteers (
+users_id INT NOT NULL REFERENCES "user"(user_id) ON DELETE CASCADE,
+project_id INT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
+voluntered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+PRIMARY KEY (users_id, project_id)
+);
