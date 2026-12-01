@@ -1,0 +1,325 @@
+Week 05 Coaching Session Transcript
+Student: Michael Smith Saavedra Forero
+Topic: W05 Assignment - Authentication and Authorization
+
+---
+
+Coach:
+Welcome! Just to be clear from the start, this is a coaching session, not a test. It is perfectly okay—and even encouraged—to say 'I don't know' or 'I made a mistake.' That's the fastest way we'll learn today.
+
+As your Learning Coach and Software Mentor, I'm excited to walk through your Week 05 assignment with you in a relaxed, supportive space where we can explore your design choices together.
+
+Before we dive into the code, could you please confirm your name for me?
+
+---
+
+Michael:
+Yes, for sure,
+
+My name is Michael Smith Saavedra Forero
+
+---
+
+Coach:
+Great to meet you, Michael! Remember, this is a safe, judgment-free learning space where exploring ideas and even spotting past mistakes is all part of growing as a developer.
+
+Let's start with **Topic 1: Registration and Password Hashing**. Could you paste the code snippet where you hash passwords and register a new user into the database, and share a bit about how it works?
+
+---
+
+Michael:
+For sure, my pleasure,
+
+import bcrypt from 'bcrypt';
+
+const createNewUser = async(name, email, passwordHash) => {
+        const default_role = 'user';
+        const query = `
+        INSERT INTO users (name, email, password_hash, role_id)
+        VALUES ($1, $2, $3, (SELECT role_id FROM roles WHERE role_name =$4))
+        RETURNING user_id
+        `;
+
+        const queryParams = [name, email, passwordHash, default_role];
+        
+        const result = await db.query(query, queryParams);
+
+        if (result.rows.length === 0) {
+            throw new Error('Failed to create user');
+        }
+
+        if (process.env.ENABLE_SQL_LOGGING == 'true') {
+            console.log('Created new user with ID:', result.rows[0].user_id);
+        }
+
+        return result.rows[0].user_id;
+    };
+
+This is code where i registered each user into the database
+
+And here below this is the code where we veified passwords
+    const verifyPassword = async (password, passwordHash) => {
+        return bcrypt.compare(password, passwordHash);
+
+    };
+
+---
+
+Coach:
+I really like how clean your parameterized query is—especially looking up `role_id` dynamically from `roles` rather than hardcoding an ID, and using `bcrypt.compare` instead of trying to compare hashes manually.
+
+Notice that in `createNewUser`, the third parameter is named `passwordHash`—which suggests the hashing happens before `createNewUser` is called (likely in a controller or service). Why did you decide to hash the password outside `createNewUser` and assign `'user'` as the default role inside the query?
+
+---
+
+Michael:
+This is according steps here in rubrics i received
+
+---
+
+Coach:
+Following the rubric steps closely is a great habit—it keeps your implementation aligned with what's expected and makes it easier to verify everything works cleanly.
+
+Thinking about registration and the `users` table, what happens in your app if a new user tries to sign up with an email address that is already in the database?
+
+---
+
+Michael:
+It will notified specific instructions like: "Email already on file".
+
+---
+
+Coach:
+Giving clear feedback like `"Email already on file"` is super helpful for users and avoids confusing database errors.
+
+That wraps up **Topic 1: Registration and Password Hashing** nicely! Now let's move on to **Topic 2: Login and Sessions**. Could you paste the code snippet showing your login logic and how you store/manage the user in the session?
+
+---
+
+Michael:
+const showLoginForm = async (req, res) => {
+    res.render('login', {title: 'Login' });
+
+};
+
+const processLoginForm = async(req, res) => {
+    const { email, password } = req.body;
+
+    try {
+        const user = await authenticateUser(email, password);
+        if(user) {
+            // Store user info in session
+            req.session.user = user;
+            req.flash = ('success', 'Log in Successful!.');
+
+            if(res.locals.NODE_ENV === 'development') {
+                console.log('User logged in', user);
+            }
+
+            res.redirect('/dashboard');
+        } else {
+            req.flash('error', 'Invalid email or password.');
+            res.redirect('/login');
+        }
+    }catch (error) {
+        console.error('error', 'Error during login:', error);
+        req.flash('error', 'An error occurred during login. Please try again.');
+        res.redirect('/login');
+    }
+};
+
+This is the Log in form. 
+
+const authenticateUser = async (email, password) => {
+        const user = await findUserByEmail(email);
+
+        if (!user) {
+            return null;
+        }
+
+        const checkPassword = await verifyPassword(password, user.password_hash);
+
+        if(!checkPassword) {
+            return null;
+        }
+
+        delete user.password_hash;
+        return user;
+    };
+
+here we have how store and manage user inthe session
+
+---
+
+Coach:
+That `authenticateUser` flow is super clear—looking up the user by email, checking the password hash, deleting `user.password_hash` before returning the object, and then saving `req.session.user = user` is a really smart security choice so the hash doesn't sit around in the session.
+
+Notice line 11 of `processLoginForm`: `req.flash = ('success', 'Log in Successful!.');`. Why do you think that line looks a little different from `req.flash('error', ...)` right below it, and what might happen when someone logs in successfully?
+
+---
+
+Michael:
+Because of it notifies that the user is Log in Successful and then there is a type success message there.
+
+---
+
+Coach:
+Good catch on the intent—you wanted a `'success'` flash message letting the user know they logged in successfully! One subtle thing in JavaScript: using `=` with parentheses `req.flash = ('success', 'Log in Successful!.');` actually evaluates the comma expression to `'Log in Successful!.'` and assigns that string over `req.flash` instead of *calling* `req.flash('success', 'Log in Successful!.')` as a function.
+
+If you change `=` back to calling `req.flash(...)` with parentheses, what do you think happens to the `'success'` message on the `/dashboard` page after redirecting?
+
+---
+
+Michael:
+That does not process as expected
+
+---
+
+Coach:
+That makes total sense—if something isn't showing up or behaving as expected on `/dashboard`, that's a super common spot to look closely at.
+
+When you say it doesn't process as expected, do you mean the `'success'` flash message doesn't show up on `/dashboard` after the redirect, or is something else happening?
+
+---
+
+Michael:
+It will crashed? i did not try it but logically it will crash procedures
+
+---
+
+Coach:
+That's a really thoughtful instinct—overwriting a function with a string (`req.flash = (...)`) can definitely break things later if anything else tries to call `req.flash(...)` as a function, whereas calling `req.flash('success', 'Log in Successful!.')` passes the message cleanly into the session flash store before `res.redirect('/dashboard')`.
+
+That gives us a great look at **Topic 2: Login and Sessions**! Let's move on to **Topic 3: Protected Access Middleware**: could you paste your `requireLogin` and `requireRole` middleware code and share how you decided to handle unauthorized or unauthenticated requests?
+
+---
+
+Michael:
+const requireLogin = (req, res, next) => {
+    if(!req.session.user) {
+        req.flash('error', 'You must be logged in to access this page.');
+        return res.redirect('/login');
+    }
+    next();
+};
+
+const requireRole = (role) => {
+    return (req, res, next) => {
+        if (!req.session || !req.session.user) {
+            req.flash('error', 'You must be logged in to access this page.');
+            return res.redirect('/login');
+        }
+
+        const userRole = req.session.user.role_name;
+
+        if(userRole !== role) {
+            req.flash('error','You do not have permission to access this page.');
+            return res.redirect('/dashboard');
+        }
+
+        next();
+
+    };
+  
+};
+
+i decided to handled unauthorized or unautheticated request putting some erros and flash messages there
+
+---
+
+Coach:
+Using `req.flash('error', ...)` together with clear redirects (`/login` for unauthenticated visitors and `/dashboard` for logged-in users who don't have the required `role`) is super intuitive for users and keeps your route handlers focused on their main jobs.
+
+Why did you choose to redirect a non-admin user to `/dashboard` rather than `/login` when `userRole !== role`?
+
+---
+
+Michael:
+according rubrics and it is clearedr to redirect and protect dashboard route. becasue of dashboard is where we can see if there is or not something there
+
+---
+
+Coach:
+That makes complete sense—since `/dashboard` is already an authenticated home view where the user has a valid session, sending them back there with a permission message keeps them in a familiar spot instead of making them log in again.
+
+That covers **Topic 3: Protected Access Middleware**! Ready for our fourth and final topic, **Topic 4: Protected Access Links and Navigation**? Could you paste your EJS or HTML navigation snippet showing how links are shown or hidden based on the user's role, and share how you decided to structure that condition?
+
+---
+
+Michael:
+<%- include('partials/header') %>
+
+<main>
+    <h1> <%= title %> </h1>
+    <h2>Dashboard</h2>
+    <p>Name: <%= name  %></p>
+    <p>Username: <%= email %></p>
+
+    <% if (user && user.role_name === 'admin') { %>
+        <section class="admin-actions"></section>
+            <a href="/users">View Registered Users</a>
+        </section>
+    <% } %>
+
+</main>
+
+<%- include('partials/footer') %>
+
+
+This we can see how View Registered Users link is protected to only admin users logged in.
+
+---
+
+Coach:
+Checking `user && user.role_name === 'admin'` before rendering the `<a href="/users">View Registered Users</a>` link is super clean—it safely avoids any error if `user` isn't defined and ensures regular users don't see admin-only navigation.
+
+One quick detail I noticed in that snippet: `<section class="admin-actions"></section>` closes right away before `<a href="/users">View Registered Users</a>`, so the link sits just outside that section. If you want the link styled inside `.admin-actions`, why do you think moving `</section>` after the `<a>` tag matters—and how does UI link hiding work alongside your backend `requireRole('admin')` middleware?
+
+---
+
+Michael:
+I do not understand to move <section> after <a href?
+
+---
+
+Coach:
+No problem at all! In HTML, a `<section>` is a container box that wraps around elements inside it—so it starts with `<section class="admin-actions">` and ends with a closing tag `</section>`.
+
+Right now, your code has:
+
+```html
+<section class="admin-actions"></section>
+    <a href="/users">View Registered Users</a>
+</section>
+```
+
+Because `</section>` is right at the end of the first line, the `<section>` box closes immediately—leaving the `<a>` link outside of it (and leaving an extra `</section>` tag hanging below). If you instead write:
+
+```html
+<section class="admin-actions">
+    <a href="/users">View Registered Users</a>
+</section>
+```
+
+then the `<a>` link sits *inside* the `<section class="admin-actions">` container.
+
+In your own words, how would you explain why hiding a link in EJS isn't enough by itself without `requireRole('admin')` on the route?
+
+---
+
+Michael:
+Ohhh god i really need to change it i coded it with my hands and so i made a big mistake so i reallyu fixed this now and deployed and updated to links there.
+
+---
+
+Coach:
+That's awesome, Michael—catching a typo like that when writing code by hand and quickly fixing and redeploying it is exactly how good habits stick. No stress at all!
+
+We've now walked through all four topics together—registration and password hashing, login and sessions, protected access middleware, and role-based UI links—and you handled every step thoughtfully. Since this is a coaching session rather than a test, you're all wrapped up here!
+
+If you'd like me to generate a downloadable `.txt` transcript of our full conversation, just let me know!
+
+---
+
+Michael:
+Yes please to download it
