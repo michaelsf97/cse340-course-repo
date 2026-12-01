@@ -41,7 +41,7 @@ const showProjectDetailsPage = async (req, res) => {
             hasVolunteered = await isUserVolunteering(userId, projectId);
         }
         
-        res.render('project', { title: project.name || 'Project Details', project, categories, hasVolunteered });
+        res.render('project', { title: project.name || 'Project Details', project, categories, isUserVolunteering: hasVolunteered });
     } catch (error) {
         console.error(error);
         res.status(500).send('Server Error');
