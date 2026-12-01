@@ -34,8 +34,14 @@ const showProjectDetailsPage = async (req, res) => {
         }
 
         const categories = await getCategoriesByServiceProjectId(projectId);
+
+        let isUserVolunteering = false;
+        if (req.session && req.session.user) {
+            const userId = req.session.user.user_id;
+            isUserVolunteering = await isUserVolunteering(userId, projectId);
+        }
         
-        res.render('project', { title: project.name || 'Project Details', project, categories });
+        res.render('project', { title: project.name || 'Project Details', project, categories, isUserVolunteering });
     } catch (error) {
         console.error(error);
         res.status(500).send('Server Error');
