@@ -130,6 +130,6 @@ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 CREATE TABLE project_volunteers (
 users_id INT NOT NULL REFERENCES "user"(user_id) ON DELETE CASCADE,
 project_id INT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
-voluntered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+volunteered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 PRIMARY KEY (users_id, project_id)
 );

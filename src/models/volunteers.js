@@ -23,4 +23,30 @@ const result = await db.query(query, [userId, projectId]);
 return result.rows[0] || null;
 }
 
-// 3. 
+// 3. Check if a user is volunteering for a specific project
+async function isUserVolunteering(userId, projectId) {
+    const query = `
+    SELECT *
+    FROM project_volunteers
+    WHERE users_id = $1 AND project_id = $2;
+    `;
+    const result = await db.query(query, [userId, projectId]);
+    return result.rows.length > 0;
+}
+
+// 4. Get all volunteers for a specific project
+async function getAllVolunteersProjectsByUserId(userId) {
+    const query = `
+    SELECT 
+    p.project_id,
+    p.project_name,
+    p.description,
+    p.start_date,
+    p.image_filename,
+    p.link,
+    pv.volunteered_at
+    FROM project_volunteers pv
+    JOIN projects p ON pv.project_id = p.project_id
+    WHERE pv.users_id = $1
+    ORDER BY pv.volunteered_at DESC, p.name ASC;
+`;
