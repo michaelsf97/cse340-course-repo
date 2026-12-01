@@ -39,6 +39,17 @@
             <a href="/volunteers/<%= project.project_id %>">View Volunteers</a>
             <% } %>
 
+            <% if (user) { %>
+            <% div class="volunteer-actions">
+                <% if (isUserVolunteering) { %>
+                    <p> You are volunteering for this project.</p>
+                    <a href="/project/<%= project.project_id %>/unvolunteer">Remove Volunteer</a>
+                <% } else { %>
+                    <a href="/project/<%= project.project_id %>/volunteer">Add Volunteer</a>
+                <% } %>
+            </div>
+        <% } %>
+
             <!-- External website link -->
             <% if (project.link) { %>
             <div class="project-external-link">
