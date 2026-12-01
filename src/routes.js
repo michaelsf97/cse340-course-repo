@@ -32,6 +32,8 @@ import { requireLogin } from './controllers/users.js';
 import { showDashboard } from './controllers/users.js';
 import { requireRole } from './controllers/users.js';
 import { showUsersRegisteredPage } from './controllers/users.js';
+import { addVolunteer, removeVolunteer } from './models/volunteers.js';
+
 
 
 const router = express.Router();
@@ -102,6 +104,35 @@ router.get('/logout', processLogout);
 
 // Protected Dashboard Route
 router.get('/dashboard', requireLogin, showDashboard);
+
+// Add Volunteer Route To Projects
+
+router.get('/project/:id/volunteer', requireLogin, async (req, res) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = req.params.id;
+
+        await addVolunteer(userId, projectId);
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Server Error');
+    }
+});
+
+// Remove Volunteer From A Project
+router.get('/project/:id/volunteer', requireLogin, async (req, res) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = req.params.id;
+
+        await removeVolunteer(userId, projectId);
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Server Error');
+    }
+});
 
 // test-route to errors
 router.get('/test-error', testErrorPage);
