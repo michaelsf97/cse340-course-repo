@@ -123,7 +123,7 @@ router.get('/project/:id/volunteer', requireLogin, async (req, res) => {
 // Remove Volunteer From A Project
 router.get('/project/:id/remove-volunteer', requireLogin, async (req, res) => {
     try {
-        const userId = req.session.user.user_id;
+        const userId = req.session.user.users_id;
         const projectId = req.params.id;
 
         await removeVolunteer(userId, projectId);
