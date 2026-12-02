@@ -116,7 +116,7 @@ SELECT * FROM roles;
 
 -- CREATE Tables related with users and adding the respective role_id according each one.
 
-CREATE TABLE user (
+CREATE TABLE users (
 users_id SERIAL PRIMARY KEY,
 name VARCHAR(100) NOT NULL,
 email VARCHAR(100) UNIQUE NOT NULL,
@@ -128,7 +128,7 @@ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 -- CREATE project_volunteers table to linked together those tables.
 
 CREATE TABLE project_volunteers (
-users_id INT NOT NULL REFERENCES "user"(user_id) ON DELETE CASCADE,
+users_id INT NOT NULL REFERENCES "user"(users_id) ON DELETE CASCADE,
 project_id INT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
 volunteered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 PRIMARY KEY (users_id, project_id)
