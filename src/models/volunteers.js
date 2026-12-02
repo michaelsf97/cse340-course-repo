@@ -1,4 +1,4 @@
-import db from "../db.js";
+import db from "./db.js";
 
 // 1. Add a user as a volunteer for a project
 async function addVolunteer(userId, projectId) {
