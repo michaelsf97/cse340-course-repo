@@ -12,6 +12,21 @@
         </section>
     <% } %>
 
+    <h3>My Volunteered Projects</h3>
+    <% if (listProjectsUserHasVolunteered && listProjectsUserHasVolunteered.length > 0) { %>
+        <ul>
+            <% listProjectsUserHasVolunteered.forEach((project => { %>
+                <li>
+                    <a href="/project/<%= project.project_id %>"><%= project.name %></a>
+                    - <a href="/project/<%= project.project_id %>/remove-volunteer">Remove Volunteer</a>
+                </li>
+            <% }) %>
+
+        </ul>
+    <% } else { %>
+        <p>You have not volunteered for any projects yet.</p>
+    <% } %>
+
 </main>
 
 <%- include('partials/footer') %>
