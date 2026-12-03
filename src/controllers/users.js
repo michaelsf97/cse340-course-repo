@@ -98,12 +98,20 @@ const requireRole = (role) => {
 };
 
 const showDashboard = async(req, res) => {
+    try {
     const user = req.session.user;
+    const listProjectsUserHasVolunteered = await getAllVolunteersProjectsByUserId(user.user_id);
+    
     res.render('dashboard', {
         title: 'Dashboard',
         name: user.name,
-        email: user.email
+        email: user.email,
+        listProjectsUserHasVolunteered
     });
+} catch (error) {
+    console.error(error);
+    res.status(500).send('Server Error');
+}
 
 };
 

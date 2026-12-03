@@ -34,7 +34,7 @@ async function isUserVolunteering(userId, projectId) {
     return result.rows.length > 0;
 }
 
-// 4. Get all volunteers for a specific project
+// 4. Get all volunteers for a specific user(userId)
 async function getAllVolunteersProjectsByUserId(userId) {
     const query = `
     SELECT 
